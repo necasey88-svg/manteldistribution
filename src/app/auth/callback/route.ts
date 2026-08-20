@@ -13,8 +13,13 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const requestedNext = searchParams.get("next") ?? "/dealer/dashboard";
-  const next = requestedNext.startsWith("/") ? requestedNext : "/dealer/dashboard";
+  const requestedNext = searchParams.get("next");
+  const next =
+    requestedNext &&
+    requestedNext.startsWith("/") &&
+    !requestedNext.startsWith("//")
+      ? requestedNext
+      : "/dealer/dashboard";
 
   const supabase = await createClient();
 

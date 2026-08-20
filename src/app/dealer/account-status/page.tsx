@@ -1,4 +1,5 @@
 import { Container } from "@/components/container";
+import { mailtoHref, siteConfig } from "@/lib/site";
 
 export default async function DealerAccountStatusPage({
   searchParams,
@@ -18,7 +19,10 @@ export default async function DealerAccountStatusPage({
           ? "Protected dealer pricing and ordering will open as soon as the Hearthline trade team approves your account."
           : "This login is not connected to an active Hearthline dealer record. Our trade team can correct the account association."}
       </p>
-      <a href="mailto:hearthlinesupply@calmantel.com" className="button-dark mt-7">
+      <a
+        href={mailtoHref(siteConfig.dealerSupportEmail, "Dealer account access")}
+        className="button-dark mt-7"
+      >
         Contact the Hearthline trade team
       </a>
     </Container>

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
+import { mailtoHref, siteConfig } from "@/lib/site";
 
 export function DealerApplicationForm() {
-  const startedAt = useRef(Date.now());
+  const startedAt = useRef<number | null>(null);
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
@@ -15,6 +16,7 @@ export function DealerApplicationForm() {
     event.preventDefault();
     setStatus("submitting");
     setErrorMessage(null);
+    startedAt.current ??= Date.now();
 
     const form = new FormData(event.currentTarget);
     const application = {
@@ -158,7 +160,10 @@ export function DealerApplicationForm() {
         >
           {errorMessage}{" "}
           <a
-            href="mailto:hearthlinesupply@calmantel.com"
+            href={mailtoHref(
+              siteConfig.tradeSalesEmail,
+              "Dealer application help"
+            )}
             className="font-semibold text-ember-dark underline underline-offset-2"
           >
             Email Hearthline directly

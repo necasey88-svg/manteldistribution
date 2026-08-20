@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/container";
+import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact Hearthline Supply Co.'s trade sales team.",
+  description: `Contact ${siteConfig.companyName}'s trade sales team.`,
 };
 
 export default function ContactPage() {
@@ -18,15 +19,24 @@ export default function ContactPage() {
       <dl className="mt-8 space-y-6 text-sm">
         <div>
           <dt className="font-semibold text-ink">Trade Sales</dt>
-          <dd className="mt-1 text-ink-soft">sales@hearthlinesupply.com</dd>
+          <dd className="mt-1 text-ink-soft">{siteConfig.tradeSalesEmail}</dd>
         </div>
         <div>
           <dt className="font-semibold text-ink">Dealer Support</dt>
-          <dd className="mt-1 text-ink-soft">support@hearthlinesupply.com</dd>
+          <dd className="mt-1 text-ink-soft">{siteConfig.dealerSupportEmail}</dd>
         </div>
         <div>
           <dt className="font-semibold text-ink">Phone</dt>
-          <dd className="mt-1 text-ink-soft">(800) 555-0142 &mdash; Mon&ndash;Fri, 8am&ndash;6pm ET</dd>
+          <dd className="mt-1 text-ink-soft">
+            <a href={siteConfig.phoneHref} className="hover:text-ember-dark">
+              {siteConfig.phone}
+            </a>{" "}
+            &mdash; Mon&ndash;Fri, 8am&ndash;6pm ET
+          </dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-ink">Public Domain</dt>
+          <dd className="mt-1 text-ink-soft">{siteConfig.futureDomainLabel}</dd>
         </div>
       </dl>
 
