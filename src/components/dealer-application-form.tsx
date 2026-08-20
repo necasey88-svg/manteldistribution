@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mailtoHref, siteConfig } from "@/lib/site";
 
 export function DealerApplicationForm() {
@@ -12,11 +12,14 @@ export function DealerApplicationForm() {
   >("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("submitting");
     setErrorMessage(null);
-    startedAt.current ??= Date.now();
 
     const form = new FormData(event.currentTarget);
     const application = {
