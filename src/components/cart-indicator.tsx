@@ -10,7 +10,7 @@ export function CartIndicator() {
       href="/cart"
       className="relative inline-flex items-center text-sm font-medium text-ink-soft hover:text-ink transition-colors"
     >
-      Cart
+      Quote
       {itemCount > 0 && (
         <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1 text-xs font-bold text-white">
           {itemCount}

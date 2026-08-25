@@ -1,35 +1,28 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Container } from "@/components/container";
 import { useCart } from "@/lib/cart-context";
 import { formatCurrency } from "@/lib/utils";
+import { mailtoHref, siteConfig } from "@/lib/site";
 
 export default function CartPage() {
   const { lines, updateQty, removeLine, subtotalCents, clear } = useCart();
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleCheckout() {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines, email: email || undefined }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Checkout failed");
-      if (data.url) window.location.href = data.url;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Checkout failed");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const quoteBody = lines
+    .map((line) => {
+      const selections = [line.finish, line.color, line.hearth]
+        .filter(Boolean)
+        .join(" / ");
+      return `${line.qty} × ${line.name} (${line.sku})${
+        selections ? ` — ${selections}` : ""
+      }`;
+    })
+    .join("\n");
+  const quoteHref = mailtoHref(
+    siteConfig.tradeSalesEmail,
+    "Hearthline quote request",
+    `Please quote the following Hearthline items:\n\n${quoteBody}\n\nDestination ZIP:\nCommercial dock or liftgate/residential:\nRequested delivery window:\nCompany:\nContact name:\nPhone:`
+  );
 
   if (lines.length === 0) {
     return (
@@ -51,7 +44,7 @@ export default function CartPage() {
   return (
     <Container className="py-16 grid lg:grid-cols-3 gap-10">
       <div className="lg:col-span-2">
-        <h1 className="text-2xl font-bold text-ink mb-6">Your Cart</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">Quote Request</h1>
         <div className="divide-y divide-line border-y border-line">
           {lines.map((line) => (
             <div key={line.lineKey ?? line.slug} className="py-4 flex items-center gap-4">
@@ -91,36 +84,26 @@ export default function CartPage() {
           <span className="font-semibold text-ink">{formatCurrency(subtotalCents)}</span>
         </div>
         <p className="mt-1 text-xs text-ink-soft">
-          Freight is calculated and confirmed after checkout, based on destination.
+          Product, crating, and freight are confirmed by the Hearthline trade team before release.
         </p>
 
-        <label className="mt-5 block text-xs font-medium text-ink-soft uppercase tracking-wide">
-          Email for order confirmation
-        </label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@company.com"
-          className="mt-1 w-full rounded-sm border border-line px-3 py-2 text-sm"
-        />
-
-        {error && <p className="mt-3 text-sm text-warn">{error}</p>}
-
-        <button
-          onClick={handleCheckout}
-          disabled={loading}
-          className="mt-5 w-full rounded-sm bg-ember px-5 py-3 text-sm font-semibold text-white hover:bg-ember-dark transition-colors disabled:opacity-50"
+        <a
+          href={quoteHref}
+          className="mt-5 inline-flex w-full items-center justify-center rounded-sm bg-ember px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-ember-dark"
         >
-          {loading ? "Redirecting to checkout…" : "Checkout with Stripe"}
-        </button>
+          Send quote request
+        </a>
 
         <p className="mt-4 text-xs text-ink-soft">
-          Ordering in volume as a trade account?{" "}
+          Approved dealer with portal access?{" "}
+          <Link href="/dealer/login" className="underline hover:text-ember-dark">
+            Sign in to create a purchase order
+          </Link>
+          . Need an account?{" "}
           <Link href="/become-a-dealer" className="underline hover:text-ember-dark">
             Apply for dealer pricing
-          </Link>{" "}
-          instead.
+          </Link>
+          .
         </p>
       </div>
     </Container>

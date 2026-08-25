@@ -10,22 +10,22 @@ A separate brand and codebase from any retail/showroom business.
 - **Tailwind CSS v4**
 - **Supabase** — Postgres, Auth, and Row Level Security for the dealer
   portal (accounts, purchase orders, order history)
-- **Stripe Checkout** — self-serve card payment for smaller/one-off
-  orders, alongside the dealer PO workflow
+- **Stripe Checkout** — optional dealer/card payment infrastructure,
+  alongside the dealer PO workflow
 - Deploys to **Vercel**
 
 ## How ordering works
 
 Two paths, both live in this codebase:
 
-1. **Self-serve checkout** (`/products` → `/cart`) — anyone can add
-   product at MSRP and pay by card via Stripe Checkout. No account
-   required.
+1. **Public quote request** (`/products` → `/cart`) — anyone can add
+   product at suggested retail pricing and send a prefilled quote
+   request by email. No account required.
 2. **Dealer purchase orders** (`/dealer/*`) — approved trade accounts
    sign in, browse the catalog at dealer net pricing, build a PO cart,
-   and submit it for approval instead of paying online. This is the
-   primary path for large accounts (fireplace dealers, big-box retail
-   partners) that work on negotiated terms.
+   and submit it for approval. This is the primary path for large
+   accounts (fireplace dealers, big-box retail partners) that work on
+   negotiated terms.
 
 ## Getting started locally
 
@@ -36,7 +36,7 @@ npm run dev
 ```
 
 The site runs and is fully browsable **without** Supabase/Stripe
-configured — the dealer portal and checkout/PO submission routes will
+configured — the dealer portal and PO/payment submission routes will
 show a friendly "not configured yet" message until you add real keys.
 
 ## Connecting Supabase (dealer accounts + purchase orders)
@@ -59,7 +59,11 @@ show a friendly "not configured yet" message until you add real keys.
    that module's exports for Supabase queries — it's an isolated data
    layer so the swap doesn't touch any page code.
 
-## Connecting Stripe (self-serve checkout)
+## Connecting Stripe (dealer/card payment infrastructure)
+
+The public cart currently sends a quote request email instead of
+starting a public Stripe checkout. Keep Stripe configured if dealer/card
+payment is enabled for approved accounts or internal payment links.
 
 1. Grab your API keys from the [Stripe dashboard](https://dashboard.stripe.com/apikeys)
    and add `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
@@ -89,8 +93,8 @@ src/
   app/
     page.tsx                 Home
     products/                Public catalog + product detail
-    cart/                    Self-serve Stripe cart & checkout
-    order-confirmation/      Post-checkout confirmation
+    cart/                    Public quote-request cart
+    order-confirmation/      Post-payment confirmation
     about/, contact/,
     shipping-freight/,
     become-a-dealer/         Marketing pages + dealer application form

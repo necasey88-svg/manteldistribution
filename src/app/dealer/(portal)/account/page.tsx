@@ -3,6 +3,7 @@ import {
   DEALER_TIER_LABELS,
   type DealerPricingTier,
 } from "@/lib/dealer-pricing";
+import { mailtoHref, siteConfig } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DealerAccountPage() {
@@ -54,7 +55,7 @@ export default async function DealerAccountPage() {
 
       <div className="mt-7 rounded-sm bg-cream p-5 text-sm leading-6 text-ink-soft">
         Need to update a company name, address, terms, or resale certificate?{" "}
-        <a href="mailto:hearthlinesupply@calmantel.com" className="font-semibold text-ember-dark underline underline-offset-2">Contact the Hearthline trade team.</a>
+        <a href={mailtoHref(siteConfig.dealerSupportEmail, "Dealer account update")} className="font-semibold text-ember-dark underline underline-offset-2">Contact the Hearthline trade team.</a>
       </div>
     </Container>
   );

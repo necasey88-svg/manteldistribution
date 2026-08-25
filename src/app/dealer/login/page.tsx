@@ -6,11 +6,17 @@ import Link from "next/link";
 import { Container } from "@/components/container";
 import { createClient } from "@/lib/supabase/client";
 
+function getSafeNextPath(value: string | null) {
+  if (!value) return "/dealer/dashboard";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/dealer/dashboard";
+  if (value.startsWith("/auth/")) return "/dealer/dashboard";
+  return value;
+}
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const requestedNext = searchParams.get("next") ?? "/dealer/dashboard";
-  const next = requestedNext.startsWith("/") ? requestedNext : "/dealer/dashboard";
+  const next = getSafeNextPath(searchParams.get("next"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,13 +30,12 @@ function LoginForm() {
 
     const supabase = createClient();
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
-    setLoading(false);
-
     if (signInError) {
+      setLoading(false);
       setError(signInError.message);
       return;
     }
@@ -55,6 +60,7 @@ function LoginForm() {
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-sm border border-line px-3 py-2 text-sm"
@@ -67,6 +73,7 @@ function LoginForm() {
           <input
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-sm border border-line px-3 py-2 text-sm"
